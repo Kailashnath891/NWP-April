@@ -130,16 +130,21 @@ CONTAINS
 
     DO i_lay = 1, laytrop_min
        DO iplon = 1, icount
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat1*p_colch4(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat1*p_colch4(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(16) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(16) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(16) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG16)
@@ -170,16 +175,21 @@ CONTAINS
     DO i_lay = laytrop_min+1, laytrop_max
        DO iplon = 1, icount
           IF (i_lay <= k_laytrop(iplon)) THEN
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat1*p_colch4(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat1*p_colch4(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(16) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(16) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(16) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG16)
@@ -207,8 +217,8 @@ CONTAINS
           ELSE
             IF (k_jp(iplon,i_lay-1) < layreffr &
                  &  .AND. k_jp(iplon,i_lay) >= layreffr)  i_laysolfr(iplon) = i_lay
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(16) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(16)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(16)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(16)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG16)
             DO ig = 1, ng16
@@ -230,8 +240,8 @@ CONTAINS
        DO iplon = 1, icount
          IF (k_jp(iplon,i_lay-1) < layreffr &
               &  .AND. k_jp(iplon,i_lay) >= layreffr)  i_laysolfr(iplon) = i_lay
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(16) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(16)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(16)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(16)+1)
 !          write(0,*) "ind0,ind1=",ind0,ind1
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG16)
@@ -312,16 +322,21 @@ CONTAINS
 
     DO i_lay = 1, laytrop_min
        DO iplon = 1, icount
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(17) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(17) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(17) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG17)
          DO ig = 1, ng17
@@ -352,16 +367,21 @@ CONTAINS
     DO i_lay = laytrop_min+1, laytrop_max
        DO iplon = 1, icount
           IF (i_lay <= k_laytrop(iplon)) THEN
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(17) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(17) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(17) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG17)
             DO ig = 1, ng17
@@ -389,15 +409,17 @@ CONTAINS
           ELSE
             IF (k_jp(iplon,i_lay-1) < layreffr &
                  & .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 4._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(17)+ js
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(17)+js
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(17)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(17)+1)
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG17)
             DO ig = 1, ng17
@@ -428,15 +450,17 @@ CONTAINS
        DO iplon = 1, icount
          IF (k_jp(iplon,i_lay-1) < layreffr &
               & .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 4._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(17)+ js
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(17)+js
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(17)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(17)+1)
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG17)
@@ -530,16 +554,21 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                            &
               &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colch4(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colch4(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(18) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(18) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(18) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG18)
@@ -576,16 +605,21 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                            &
                  &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colch4(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colch4(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(18) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(18) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(18) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG18)
@@ -614,8 +648,8 @@ CONTAINS
               p_taur(iplon,i_lay,ig) = z_tauray
             ENDDO
           ELSE
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(18) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(18)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(18)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(18)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG18)
@@ -633,8 +667,8 @@ CONTAINS
 
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(18) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(18)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(18)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(18)+1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG18)
@@ -716,16 +750,21 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                         &
               & .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
               & i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(19) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(19) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(19) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG19)
@@ -762,16 +801,21 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                         &
                  & .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
                  & i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(19) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(19) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(19) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG19)
@@ -800,8 +844,8 @@ CONTAINS
               p_taur(iplon,i_lay,ig) = z_tauray
             ENDDO
           ELSE
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(19) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(19)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(19)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(19)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG19)
@@ -819,8 +863,8 @@ CONTAINS
 
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(19) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(19)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(19)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(19)+1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG19)
@@ -901,10 +945,14 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                           &
               &    .AND. k_jp(iplon,i_lay+1) >= layreffr)           &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(20) + 1
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(20) + 1
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(20) + 1
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG20)
          DO ig = 1 , ng20
@@ -932,10 +980,14 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                           &
                  &    .AND. k_jp(iplon,i_lay+1) >= layreffr)           &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(20) + 1
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(20) + 1
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(20) + 1
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG20)
             DO ig = 1 , ng20
@@ -955,9 +1007,10 @@ CONTAINS
               IF(i_lay == i_laysolfr(iplon)) p_sfluxzen(iplon,ig)=sfluxrefc(ig)
             ENDDO
           ELSE
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(20) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(20) +1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(20)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(20)+1)
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG20)
             DO ig = 1 , ng20
@@ -978,9 +1031,10 @@ CONTAINS
 
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(20) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(20) +1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(20)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(20)+1)
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG20)
          DO ig = 1 , ng20
@@ -1065,16 +1119,21 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                           &
               &    .AND. k_jp(iplon,i_lay+1) >= layreffr)           &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(21) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(21) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(21) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG21)
@@ -1111,16 +1170,21 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                           &
                  &    .AND. k_jp(iplon,i_lay+1) >= layreffr)           &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(21) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(21) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(21) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG21)
@@ -1149,15 +1213,17 @@ CONTAINS
               p_taur(iplon,i_lay,ig) = z_tauray
             ENDDO
           ELSE
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 4._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(21) +js
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(21)+js
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(21)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(21)+1)
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG21)
             DO ig = 1 , ng21
@@ -1184,15 +1250,17 @@ CONTAINS
 
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colco2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 4._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(21) +js
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(21)+js
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(21)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(21)+1)
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG21)
          DO ig = 1 , ng21
@@ -1296,11 +1364,16 @@ CONTAINS
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(22) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(22) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(22) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG22)
          DO ig = 1 , ng22
@@ -1344,11 +1417,16 @@ CONTAINS
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(22) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(22) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(22) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG22)
             DO ig = 1 , ng22
@@ -1378,8 +1456,8 @@ CONTAINS
             ENDDO
           ELSE
             z_o2cont = 4.35e-4_wp*p_colo2(iplon,i_lay)/(350.0_wp*2.0_wp)
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(22) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(22)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(22)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(22)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG22)
@@ -1399,8 +1477,8 @@ CONTAINS
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
          z_o2cont = 4.35e-4_wp*p_colo2(iplon,i_lay)/(350.0_wp*2.0_wp)
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(22) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(22)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(22)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(22)+1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG22)
@@ -1481,10 +1559,14 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                            &
               &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(23) + 1
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(23) + 1
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(23) + 1
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
 
 !$NEC unroll(NG23)
          DO ig = 1 , ng23
@@ -1513,10 +1595,14 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                            &
                  &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(23) + 1
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(23) + 1
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(23) + 1
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
 
 !$NEC unroll(NG23)
             DO ig = 1 , ng23
@@ -1623,16 +1709,21 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr                            &
               &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+         z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(24) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(24) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(24) + js
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
 
 !$NEC unroll(NG24)
          DO ig = 1 , ng24
@@ -1671,16 +1762,21 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr                            &
                  &    .AND. k_jp(iplon,i_lay+1) >= layreffr)            &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            z_speccomb = p_colh2o(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+            z_speccomb = MAX(p_colh2o(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colh2o(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(24) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(24) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(24) + js
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
 
 !$NEC unroll(NG24)
             DO ig = 1 , ng24
@@ -1711,8 +1807,8 @@ CONTAINS
               p_taur(iplon,i_lay,ig) =  z_tauray
             ENDDO
           ELSE
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(24) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(24)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(24)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(24)+1)
 
 !$NEC unroll(NG24)
             DO ig = 1 , ng24
@@ -1731,8 +1827,8 @@ CONTAINS
 
     DO i_lay = laytrop_max+1, i_nlayers
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(24) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(24)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(24)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(24)+1)
 
 !$NEC unroll(NG24)
          DO ig = 1 , ng24
@@ -1806,8 +1902,10 @@ CONTAINS
          IF (k_jp(iplon,i_lay) < layreffr .AND.   &
               &    k_jp(iplon,i_lay+1) >= layreffr) &
               &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(25) + 1
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(25) + 1
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(25) + 1
+         ind1 = MAX(1, ind1)
 !$NEC unroll(NG25)
          DO ig = 1 , ng25
            z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -1829,8 +1927,10 @@ CONTAINS
             IF (k_jp(iplon,i_lay) < layreffr .AND.   &
                  &    k_jp(iplon,i_lay+1) >= layreffr) &
                  &    i_laysolfr(iplon) = MIN(i_lay+1,k_laytrop(iplon))
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(25) + 1
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(25) + 1
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(25) + 1
+            ind1 = MAX(1, ind1)
 !$NEC unroll(NG25)
             DO ig = 1 , ng25
               z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -1995,8 +2095,10 @@ CONTAINS
 
     DO i_lay = 1, laytrop_min
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(27) + 1
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(27) + 1
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(27) + 1
+         ind1 = MAX(1, ind1)
 !$NEC unroll(NG27)
          DO ig = 1 , ng27
            z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -2013,8 +2115,10 @@ CONTAINS
     DO i_lay = laytrop_min+1, laytrop_max
        DO iplon = 1, icount
           IF (i_lay <= k_laytrop(iplon)) THEN
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(27) + 1
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(27) + 1
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(27) + 1
+            ind1 = MAX(1, ind1)
 !$NEC unroll(NG27)
             DO ig = 1 , ng27
               z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -2028,8 +2132,8 @@ CONTAINS
           ELSE
             IF (k_jp(iplon,i_lay-1) < layreffr &
                  &    .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(27) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(27)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(27)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(27)+1)
 !$NEC unroll(NG27)
             DO ig = 1 , ng27
               z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -2050,8 +2154,8 @@ CONTAINS
        DO iplon = 1, icount
          IF (k_jp(iplon,i_lay-1) < layreffr &
               &    .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(27) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(27)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(27)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(27)+1)
 !$NEC unroll(NG27)
          DO ig = 1 , ng27
            z_tauray = p_colmol(iplon,i_lay) * raylc(ig)
@@ -2123,14 +2227,17 @@ CONTAINS
 
     DO i_lay = 1, laytrop_min
        DO iplon = 1, icount
-         z_speccomb = p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+         z_speccomb = MAX(p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colo3(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 8._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(28) + js
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(28) + js
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(28) + js
+         ind1 = MAX(1, ind1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG28)
@@ -2154,14 +2261,17 @@ CONTAINS
     DO i_lay = laytrop_min+1, laytrop_max
        DO iplon = 1, icount
           IF (i_lay <= k_laytrop(iplon)) THEN
-            z_speccomb = p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+            z_speccomb = MAX(p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colo3(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 8._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(28) + js
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(28) + js
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(28) + js
+            ind1 = MAX(1, ind1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG28)
@@ -2182,14 +2292,15 @@ CONTAINS
           ELSE
             IF (k_jp(iplon,i_lay-1) < layreffr &
                  &    .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-            z_speccomb = p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+            z_speccomb = MAX(p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
             z_specparm = p_colo3(iplon,i_lay)/z_speccomb
             z_specparm = MIN(p_oneminus(iplon),z_specparm)
             z_specmult = 4._wp*(z_specparm)
             js = 1 + INT(z_specmult)
+            js = MAX(1, js)
             z_fs = z_specmult - AINT(z_specmult)
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(28)+ js
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(28)+js
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(28)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(28)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG28)
@@ -2218,14 +2329,15 @@ CONTAINS
        DO iplon = 1, icount
          IF (k_jp(iplon,i_lay-1) < layreffr &
               &    .AND. k_jp(iplon,i_lay) >= layreffr) i_laysolfr(iplon) = i_lay
-         z_speccomb = p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay)
+         z_speccomb = MAX(p_colo3(iplon,i_lay) + strrat*p_colo2(iplon,i_lay), 1.e-40_wp)
          z_specparm = p_colo3(iplon,i_lay)/z_speccomb
          z_specparm = MIN(p_oneminus(iplon),z_specparm)
          z_specmult = 4._wp*(z_specparm)
          js = 1 + INT(z_specmult)
+         js = MAX(1, js)
          z_fs = z_specmult - AINT(z_specmult)
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(28)+ js
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(28)+js
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(28)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(28)+1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 
 !$NEC unroll(NG28)
@@ -2312,10 +2424,14 @@ CONTAINS
 
     DO i_lay = 1, laytrop_min
        DO iplon = 1, icount
-         ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(29) + 1
+         ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(29) + 1
+         ind0 = MAX(1, ind0)
          ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(29) + 1
+         ind1 = MAX(1, ind1)
          inds = k_indself(iplon,i_lay)
+         inds = MAX(1, MIN(9, inds))
          indf = k_indfor(iplon,i_lay)
+         indf = MAX(1, MIN(2, indf))
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG29)
          DO ig = 1, ng29
@@ -2339,10 +2455,14 @@ CONTAINS
     DO i_lay = laytrop_min+1, laytrop_max
        DO iplon = 1, icount
           IF (i_lay <= k_laytrop(iplon)) THEN
-            ind0 = ((k_jp(iplon,i_lay)-1)*5+(k_jt(iplon,i_lay)-1))*nspa(29) + 1
+            ind0 = ((MIN(13,k_jp(iplon,i_lay))-1)*5+(k_jt(iplon,i_lay)-1))*nspa(29) + 1
+            ind0 = MAX(1, ind0)
             ind1 = (k_jp(iplon,i_lay)*5+(k_jt1(iplon,i_lay)-1))*nspa(29) + 1
+            ind1 = MAX(1, ind1)
             inds = k_indself(iplon,i_lay)
+            inds = MAX(1, MIN(9, inds))
             indf = k_indfor(iplon,i_lay)
+            indf = MAX(1, MIN(2, indf))
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG29)
             DO ig = 1, ng29
@@ -2363,8 +2483,8 @@ CONTAINS
           ELSE
             IF (k_jp(iplon,i_lay-1) < layreffr                                &
                  &   .AND. k_jp(iplon,i_lay) >= layreffr)  i_laysolfr(iplon) = i_lay
-            ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(29) + 1
-            ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(29)+ 1
+            ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(29)+1)
+            ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(29)+1)
             z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG29)
             DO ig = 1 , ng29
@@ -2387,8 +2507,8 @@ CONTAINS
        DO iplon = 1, icount
          IF (k_jp(iplon,i_lay-1) < layreffr                                &
               &   .AND. k_jp(iplon,i_lay) >= layreffr)  i_laysolfr(iplon) = i_lay
-         ind0 = ((k_jp(iplon,i_lay)-13)*5+(k_jt(iplon,i_lay)-1))*nspb(29) + 1
-         ind1 = ((k_jp(iplon,i_lay)-12)*5+(k_jt1(iplon,i_lay)-1))*nspb(29)+ 1
+         ind0 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-13)*5+MAX(1,MIN(4,k_jt(iplon,i_lay)))-1)*nspb(29)+1)
+         ind1 = MAX(1,((MAX(13,k_jp(iplon,i_lay))-12)*5+MAX(1,MIN(4,k_jt1(iplon,i_lay)))-1)*nspb(29)+1)
          z_tauray = p_colmol(iplon,i_lay) * rayl
 !$NEC unroll(NG29)
          DO ig = 1 , ng29

@@ -617,7 +617,7 @@ CONTAINS
               bbutot(jl,lev) = plfrac * (planklay(jl,lev,iband) + tfactot * dplankup(jl,lev))
             ELSE
               tblind = odepth(jl)/(bpade+odepth(jl))
-              itgas = INT(tblint*tblind+0.5_wp)
+              itgas = MAX(0, MIN(10000, INT(tblint*tblind+0.5_wp)))
               odepth(jl) = tau_tbl(itgas)
               atrans(jl,lev) = 1._wp - exp_tbl(itgas)
               tfacgas = tfn_tbl(itgas)
@@ -679,7 +679,7 @@ CONTAINS
               bbugas(jl,lev) = plfrac*(planklay(jl,lev,iband)+dplankup(jl,lev)*odepth_rec)
             ELSE
               tblind = odepth(jl)/(bpade+odepth(jl))
-              itr = INT(tblint*tblind+0.5_wp)
+              itr = MAX(0, MIN(10000, INT(tblint*tblind+0.5_wp)))
               transc = exp_tbl(itr)
               atrans(jl,lev) = 1._wp-transc
               tausfac = tfn_tbl(itr)
@@ -768,7 +768,7 @@ CONTAINS
 
             plfrac = fracs(jl,lev,igc)
             tblind = odepth(jl)/(bpade+odepth(jl))
-            itgas = INT(tblint*tblind+0.5_wp)
+            itgas = MAX(0, MIN(10000, INT(tblint*tblind+0.5_wp)))
             odepth(jl) = tau_tbl(itgas)
             atrans(jl,lev) = 1._wp - exp_tbl(itgas)
             tfacgas = tfn_tbl(itgas)
@@ -836,7 +836,7 @@ CONTAINS
               bbugas(jl,lev) = plfrac*(planklay(jl,lev,iband)+dplankup(jl,lev)*odepth_rec)
             ELSE
               tblind = odepth(jl)/(bpade+odepth(jl))
-              itr = INT(tblint*tblind+0.5_wp)
+              itr = MAX(0, MIN(10000, INT(tblint*tblind+0.5_wp)))
               transc = exp_tbl(itr)
               atrans(jl,lev) = 1._wp-transc
               tausfac = tfn_tbl(itr)

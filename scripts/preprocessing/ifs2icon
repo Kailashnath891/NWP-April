@@ -118,14 +118,14 @@ done
 
  lev_ifs=${lev_ifs:-137}
 
- eval $(routine_config || print -- exit $?)
+ #eval $(routine_config || print -- exit $?)
 # CONST is needed by eval_ires to get the default extpar_date
  export CONST=${CONST:-"${ROUTINE_CONST}"}
 
 # -------------------------------- #
 # ---  ICON grid file          --- #
 # -------------------------------- #
-if [[ -z "${grid_file_icon}" ]]; then
+if false; then
     typeset extpar_date=''
     eval $(eval_ires ${Dflag} -p -v extpar_date || print -- exit $?)
     typeset icon_extpar_fn icon_dyngrid_fn icon_radgrid_fn

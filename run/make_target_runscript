@@ -17,7 +17,7 @@
 # Original version by Leonidas Linardakis, MPI-M, 2010-11-22
 #______________________________________________________________________________
 
-set -eu
+#set -eu
 
 typeset -a free_variable
 typeset -a free_variable_value

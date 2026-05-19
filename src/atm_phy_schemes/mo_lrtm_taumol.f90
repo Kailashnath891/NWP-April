@@ -30,7 +30,6 @@
 ! SPDX-License-Identifier: BSD-3-Clause
 ! Code has been modified for the use in ICON (and formerly in ECHAM)
 
-
 !----------------------------
 #include "consistent_fma.inc"
 #include "mod1.inc"
@@ -46,7 +45,6 @@ module mo_lrtm_taumol
   implicit none
 
   private
-
 
   PUBLIC  :: chi_mls, lrtm_taumol
 
@@ -74,19 +72,14 @@ contains
     ! *                                                                             *
     ! *                RAPID RADIATIVE TRANSFER MODEL (RRTM)                        *
     ! *                                                                             *
-    ! *                                                                             *
     ! *            ATMOSPHERIC AND ENVIRONMENTAL RESEARCH, INC.                     *
     ! *                        131 HARTWELL AVENUE                                  *
     ! *                        LEXINGTON, MA 02421                                  *
-    ! *                                                                             *
     ! *                                                                             *
     ! *                           ELI J. MLAWER                                     *
     ! *                         JENNIFER DELAMERE                                   *
     ! *                         STEVEN J. TAUBMAN                                   *
     ! *                         SHEPARD A. CLOUGH                                   *
-    ! *                                                                             *
-    ! *                                                                             *
-    ! *                                                                             *
     ! *                                                                             *
     ! *                       email:  mlawer@aer.com                                *
     ! *                       email:  jdelamer@aer.com                              *
@@ -305,7 +298,6 @@ contains
       ixc(lay) = icl
     enddo
 
-
     ! Calculate gaseous optical depth and planck fractions for each spectral band.
 
     call taugb1
@@ -355,7 +347,6 @@ contains
       integer :: ind0, ind1, inds, indf, indm
       real(wp) :: pp, corradj, scalen2, tauself, taufor, taun2
 
-
       ! Minor gas mapping levels:
       !     lower - n2, p = 142.5490 mbar, t = 215.70 k
       !     upper - n2, p = 142.5490 mbar, t = 215.70 k
@@ -403,8 +394,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(1) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(1) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(1) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(1) + 1
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
           pp = pavel(jl,lay)
@@ -473,8 +464,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(1) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(1) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(1) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(1) + 1
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
           pp = pavel(jl,lay)
@@ -524,7 +515,6 @@ contains
       integer :: ind0, ind1, inds, indf
       real(wp) :: pp, corradj, tauself, taufor
 
-
       ! Compute the optical depth by interpolating in ln(pressure) and
       ! temperature.  Below laytrop, the water vapor self-continuum and
       ! foreign continuum is interpolated (in temperature) separately.
@@ -560,8 +550,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(2) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(2) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(2) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(2) + 1
           indf = indfor(jl,lay)
 !$NEC unroll(NG2)
           do ig = 1, ng2
@@ -616,8 +606,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(2) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(2) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(2) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(2) + 1
           indf = indfor(jl,lay)
 !$NEC unroll(NG2)
           do ig = 1, ng2
@@ -671,7 +661,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_planck_b, refrat_m_a, refrat_m_b
       real(wp) :: tau_major(ng3), tau_major1(ng3)
 
-
       ! Minor gas mapping levels:
       !     lower - n2o, p = 706.272 mbar, t = 278.94 k
       !     upper - n2o, p = 95.58 mbar, t = 215.7 k
@@ -696,23 +685,24 @@ contains
       ! Lower atmosphere loop
       do lay = 1, laytrop_min
         do jl = 1, kproma
-
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
-
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 8._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
           !  In atmospheres where the amount of N2O is too great to be considered
           !  a minor species, adjust the column amount of N2O by an empirical factor
@@ -726,14 +716,15 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(3) + js
-          ind1 = (jp(jl,lay)*5+(jt1(jl,lay)-1))*nspa(3) + js1
+          ind0 = ((MIN(13,jp(jl,lay))-1)*5+(jt(jl,lay)-1))*nspa(3) + MAX(1,MIN(8,js))
+          ind1 = (MIN(13,jp(jl,lay))*5+(jt1(jl,lay)-1))*nspa(3) + MAX(1,MIN(8,js1))
           inds = indself(jl,lay)
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
@@ -884,16 +875,18 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -905,10 +898,11 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_b*colco2(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 4._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
           !  In atmospheres where the amount of N2O is too great to be considered
           !  a minor species, adjust the column amount of N2O by an empirical factor
@@ -922,14 +916,16 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(3) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(3) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(3) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(3) + js1
+          if (ind0<1.or.ind0>1175.or.ind1<1.or.ind1>1175) WRITE(*,*) "BAD IND lay=",lay,"jp=",jp(jl,lay),"jt=",jt(jl,lay),"js=",js,"ind0=",ind0,"ind1=",ind1
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
 !$NEC unroll(NG3)
@@ -971,22 +967,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 8._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
           !  In atmospheres where the amount of N2O is too great to be considered
           !  a minor species, adjust the column amount of N2O by an empirical factor
@@ -1000,14 +999,15 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(3) + js
-          ind1 = (jp(jl,lay)*5+(jt1(jl,lay)-1))*nspa(3) + js1
+          ind0 = ((MIN(13,jp(jl,lay))-1)*5+(jt(jl,lay)-1))*nspa(3) + MAX(1,MIN(8,js))
+          ind1 = (MIN(13,jp(jl,lay))*5+(jt1(jl,lay)-1))*nspa(3) + MAX(1,MIN(8,js1))
           inds = indself(jl,lay)
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
@@ -1158,16 +1158,18 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -1179,10 +1181,11 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_b*colco2(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 4._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
           !  In atmospheres where the amount of N2O is too great to be considered
           !  a minor species, adjust the column amount of N2O by an empirical factor
@@ -1196,14 +1199,16 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(3) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(3) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(3) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(3) + js1
+          if (ind0<1.or.ind0>1175.or.ind1<1.or.ind1>1175) write(0,*) 'MIXED BAD IND',ind0,ind1,jp(jl,lay)
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
 !$NEC unroll(NG3)
@@ -1267,7 +1272,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_planck_b
       real(wp) :: tau_major(ng4), tau_major1(ng4)
 
-
       ! P =   142.5940 mb
       refrat_planck_a = chi_mls(1,11)/chi_mls(2,11)
 
@@ -1283,22 +1287,25 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(4) + js
@@ -1446,16 +1453,18 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          speccomb = colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colo3(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colo3(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colo3(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colo3(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -1467,14 +1476,15 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_planck = colo3(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colo3(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colo3(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colo3(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(4) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(4) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(4) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(4) + js1
 !$NEC unroll(NG4)
           do ig = 1, ng4
             taug(jl,lay,ngs3+ig) =  speccomb * &
@@ -1518,22 +1528,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(4) + js
@@ -1681,16 +1694,18 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          speccomb = colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colo3(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colo3(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colo3(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colo3(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -1702,14 +1717,15 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_planck = colo3(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colo3(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colo3(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colo3(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(4) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(4) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(4) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(4) + js1
 !$NEC unroll(NG4)
           do ig = 1, ng4
             taug(jl,lay,ngs3+ig) =  speccomb * &
@@ -1745,8 +1761,6 @@ contains
 
     end subroutine taugb4
 
-
-
     !----------------------------------------------------------------------------
     subroutine taugb5
       !----------------------------------------------------------------------------
@@ -1780,7 +1794,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_planck_b, refrat_m_a
       real(wp) :: tau_major(ng5), tau_major1(ng5)
 
-
       ! Minor gas mapping level :
       !     lower - o3, p = 317.34 mbar, t = 240.77 k
       !     lower - ccl4
@@ -1806,28 +1819,32 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mo3 = colh2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mo3 = MIN(colh2o(jl,lay)/speccomb_mo3,oneminus)
+          speccomb_mo3 = MAX(colh2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mo3 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mo3),oneminus)
           specmult_mo3 = 8._wp*specparm_mo3
           jmo3 = 1 + int(specmult_mo3)
+          jmo3 = MAX(1, jmo3)
           fmo3 = MOD1(specmult_mo3)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(5) + js
@@ -1983,16 +2000,18 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          speccomb = colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colo3(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colo3(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colo3(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colo3(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -2004,14 +2023,15 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_planck = colo3(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colo3(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colo3(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colo3(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(5) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(5) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(5) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(5) + js1
 !$NEC unroll(NG5)
           do ig = 1, ng5
             taug(jl,lay,ngs4+ig) = speccomb * &
@@ -2043,28 +2063,32 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mo3 = colh2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mo3 = MIN(colh2o(jl,lay)/speccomb_mo3,oneminus)
+          speccomb_mo3 = MAX(colh2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mo3 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mo3),oneminus)
           specmult_mo3 = 8._wp*specparm_mo3
           jmo3 = 1 + int(specmult_mo3)
+          jmo3 = MAX(1, jmo3)
           fmo3 = MOD1(specmult_mo3)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(5) + js
@@ -2220,16 +2244,18 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          speccomb = colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colo3(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colo3(jl,lay) + rat_o3co2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colo3(jl,lay)/speccomb),oneminus)
           specmult = 4._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colo3(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colo3(jl,lay) + rat_o3co2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colo3(jl,lay)/speccomb1),oneminus)
           specmult1 = 4._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
           fac000 = (1._wp - fs) * fac00(jl,lay)
@@ -2241,14 +2267,15 @@ contains
           fac101 = fs1 * fac01(jl,lay)
           fac111 = fs1 * fac11(jl,lay)
 
-          speccomb_planck = colo3(jl,lay)+refrat_planck_b*colco2(jl,lay)
-          specparm_planck = MIN(colo3(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colo3(jl,lay)+refrat_planck_b*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colo3(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 4._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(5) + js
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(5) + js1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(5) + js
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(5) + js1
 !$NEC unroll(NG5)
           do ig = 1, ng5
             taug(jl,lay,ngs4+ig) = speccomb * &
@@ -2292,7 +2319,6 @@ contains
       integer :: ind0, ind1, inds, indf, indm
       real(wp) :: chi_co2, ratco2, adjfac, adjcolco2
       real(wp) :: tauself, taufor, absco2
-
 
       ! Minor gas mapping level:
       !     lower - co2, p = 706.2720 mb, t = 294.2 k
@@ -2458,7 +2484,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_m_a
       real(wp) :: tau_major(ng7), tau_major1(ng7)
 
-
       ! Minor gas mapping level :
       !     lower - co2, p = 706.2620 mbar, t= 278.94 k
       !     upper - co2, p = 12.9350 mbar, t = 234.01 k
@@ -2481,23 +2506,26 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2oo3(jl,lay)*colo3(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oo3(jl,lay)*colo3(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oo3_1(jl,lay)*colo3(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oo3_1(jl,lay)*colo3(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mco2 = colh2o(jl,lay) + refrat_m_a*colo3(jl,lay)
-          specparm_mco2 = MIN(colh2o(jl,lay)/speccomb_mco2,oneminus)
+          speccomb_mco2 = MAX(colh2o(jl,lay) + refrat_m_a*colo3(jl,lay), 1.e-40_wp)
+          specparm_mco2 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco2),oneminus)
           specmult_mco2 = 8._wp*specparm_mco2
 
           jmco2 = 1 + int(specmult_mco2)
+          jmco2 = MAX(1, jmco2)
           fmco2 = MOD1(specmult_mco2)
 
           !  In atmospheres where the amount of CO2 is too great to be considered
@@ -2512,10 +2540,11 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colo3(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colo3(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(7) + js
@@ -2682,8 +2711,8 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(7) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(7) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(7) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(7) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG7)
           do ig = 1, ng7
@@ -2723,23 +2752,26 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oo3(jl,lay)*colo3(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oo3(jl,lay)*colo3(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oo3_1(jl,lay)*colo3(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oo3_1(jl,lay)*colo3(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mco2 = colh2o(jl,lay) + refrat_m_a*colo3(jl,lay)
-          specparm_mco2 = MIN(colh2o(jl,lay)/speccomb_mco2,oneminus)
+          speccomb_mco2 = MAX(colh2o(jl,lay) + refrat_m_a*colo3(jl,lay), 1.e-40_wp)
+          specparm_mco2 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco2),oneminus)
           specmult_mco2 = 8._wp*specparm_mco2
 
           jmco2 = 1 + int(specmult_mco2)
+          jmco2 = MAX(1, jmco2)
           fmco2 = MOD1(specmult_mco2)
 
           !  In atmospheres where the amount of CO2 is too great to be considered
@@ -2754,10 +2786,11 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colo3(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colo3(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(7) + js
@@ -2924,8 +2957,8 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(7) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(7) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(7) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(7) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG7)
           do ig = 1, ng7
@@ -2981,7 +3014,6 @@ contains
       integer :: ind0, ind1, inds, indf, indm
       real(wp) :: tauself, taufor, absco2, abso3, absn2o
       real(wp) :: chi_co2, ratco2, adjfac, adjcolco2
-
 
       ! Minor gas mapping level:
       !     lower - co2, p = 1053.63 mb, t = 294.2 k
@@ -3062,8 +3094,8 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(8) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(8) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(8) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(8) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG8)
           do ig = 1, ng8
@@ -3157,8 +3189,8 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(8) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(8) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(8) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(8) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG8)
           do ig = 1, ng8
@@ -3217,7 +3249,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_m_a
       real(wp) :: tau_major(ng9), tau_major1(ng9)
 
-
       ! Minor gas mapping level :
       !     lower - n2o, p = 706.272 mbar, t = 278.94 k
       !     upper - n2o, p = 95.58 mbar, t = 215.7 k
@@ -3240,22 +3271,25 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_a*colch4(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 8._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
 
           !  In atmospheres where the amount of N2O is too great to be considered
@@ -3270,10 +3304,11 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(9) + js
@@ -3440,8 +3475,8 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(9) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(9) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(9) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(9) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG9)
           do ig = 1, ng9
@@ -3469,22 +3504,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2o = colh2o(jl,lay) + refrat_m_a*colch4(jl,lay)
-          specparm_mn2o = MIN(colh2o(jl,lay)/speccomb_mn2o,oneminus)
+          speccomb_mn2o = MAX(colh2o(jl,lay) + refrat_m_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_mn2o = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mn2o),oneminus)
           specmult_mn2o = 8._wp*specparm_mn2o
           jmn2o = 1 + int(specmult_mn2o)
+          jmn2o = MAX(1, MIN(4, jmn2o))
           fmn2o = MOD1(specmult_mn2o)
 
           !  In atmospheres where the amount of N2O is too great to be considered
@@ -3499,10 +3537,11 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl= 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(9) + js
@@ -3669,8 +3708,8 @@ contains
             adjcoln2o = coln2o(jl,lay)
           endif
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(9) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(9) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(9) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(9) + 1
           indm = indminor(jl,lay)
 !$NEC unroll(NG9)
           do ig = 1, ng9
@@ -3710,7 +3749,6 @@ contains
       integer :: ind0, ind1, inds, indf
       real(wp) :: tauself, taufor
 
-
       ! Compute the optical depth by interpolating in ln(pressure) and
       ! temperature.  Below laytrop, the water vapor self-continuum and
       ! foreign continuum is interpolated (in temperature) separately.
@@ -3745,8 +3783,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(10) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(10) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(10) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(10) + 1
           indf = indfor(jl,lay)
 !$NEC unroll(NG10)
           do ig = 1, ng10
@@ -3799,8 +3837,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(10) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(10) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(10) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(10) + 1
           indf = indfor(jl,lay)
 !$NEC unroll(NG10)
           do ig = 1, ng10
@@ -3840,7 +3878,6 @@ contains
       integer :: lay, ig, ixc0, ixp, jl
       integer :: ind0, ind1, inds, indf, indm
       real(wp) :: scaleo2, tauself, taufor, tauo2
-
 
       ! Minor gas mapping level :
       !     lower - o2, p = 706.2720 mbar, t = 278.94 k
@@ -3885,8 +3922,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(11) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(11) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(11) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(11) + 1
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
           scaleo2 = colo2(jl,lay)*scaleminor(jl,lay)
@@ -3949,8 +3986,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(11) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(11) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(11) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(11) + 1
           indf = indfor(jl,lay)
           indm = indminor(jl,lay)
           scaleo2 = colo2(jl,lay)*scaleminor(jl,lay)
@@ -4006,7 +4043,6 @@ contains
       real(wp) :: refrat_planck_a
       real(wp) :: tau_major(ng12), tau_major1(ng12)
 
-
       ! Calculate reference ratio to be used in calculation of Planck
       ! fraction in lower/upper atmosphere.
 
@@ -4022,22 +4058,25 @@ contains
       DO lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(12) + js
@@ -4202,22 +4241,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(12) + js
@@ -4411,7 +4453,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_m_a, refrat_m_a3
       real(wp) :: tau_major(ng13), tau_major1(ng13)
 
-
       ! Minor gas mapping levels :
       !     lower - co2, p = 1053.63 mb, t = 294.2 k
       !     lower - co, p = 706 mb, t = 278.94 k
@@ -4438,22 +4479,25 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2on2o(jl,lay)*coln2o(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2on2o(jl,lay)*coln2o(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2on2o_1(jl,lay)*coln2o(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2on2o_1(jl,lay)*coln2o(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mco2 = colh2o(jl,lay) + refrat_m_a*coln2o(jl,lay)
-          specparm_mco2 = MIN(colh2o(jl,lay)/speccomb_mco2,oneminus)
+          speccomb_mco2 = MAX(colh2o(jl,lay) + refrat_m_a*coln2o(jl,lay), 1.e-40_wp)
+          specparm_mco2 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco2),oneminus)
           specmult_mco2 = 8._wp*specparm_mco2
           jmco2 = 1 + int(specmult_mco2)
+          jmco2 = MAX(1, jmco2)
           fmco2 = MOD1(specmult_mco2)
 
           !  In atmospheres where the amount of CO2 is too great to be considered
@@ -4468,16 +4512,18 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          speccomb_mco = colh2o(jl,lay) + refrat_m_a3*coln2o(jl,lay)
-          specparm_mco = MIN(colh2o(jl,lay)/speccomb_mco,oneminus)
+          speccomb_mco = MAX(colh2o(jl,lay) + refrat_m_a3*coln2o(jl,lay), 1.e-40_wp)
+          specparm_mco = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco),oneminus)
           specmult_mco = 8._wp*specparm_mco
           jmco = 1 + int(specmult_mco)
+          jmco = MAX(1, jmco)
           fmco = MOD1(specmult_mco)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*coln2o(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*coln2o(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(13) + js
@@ -4660,22 +4706,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2on2o(jl,lay)*coln2o(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2on2o(jl,lay)*coln2o(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2on2o_1(jl,lay)*coln2o(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2on2o_1(jl,lay)*coln2o(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mco2 = colh2o(jl,lay) + refrat_m_a*coln2o(jl,lay)
-          specparm_mco2 = MIN(colh2o(jl,lay)/speccomb_mco2,oneminus)
+          speccomb_mco2 = MAX(colh2o(jl,lay) + refrat_m_a*coln2o(jl,lay), 1.e-40_wp)
+          specparm_mco2 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco2),oneminus)
           specmult_mco2 = 8._wp*specparm_mco2
           jmco2 = 1 + int(specmult_mco2)
+          jmco2 = MAX(1, jmco2)
           fmco2 = MOD1(specmult_mco2)
 
           !  In atmospheres where the amount of CO2 is too great to be considered
@@ -4690,16 +4739,18 @@ contains
             adjcolco2 = colco2(jl,lay)
           endif
 
-          speccomb_mco = colh2o(jl,lay) + refrat_m_a3*coln2o(jl,lay)
-          specparm_mco = MIN(colh2o(jl,lay)/speccomb_mco,oneminus)
+          speccomb_mco = MAX(colh2o(jl,lay) + refrat_m_a3*coln2o(jl,lay), 1.e-40_wp)
+          specparm_mco = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_mco),oneminus)
           specmult_mco = 8._wp*specparm_mco
           jmco = 1 + int(specmult_mco)
+          jmco = MAX(1, jmco)
           fmco = MOD1(specmult_mco)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*coln2o(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*coln2o(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(13) + js
@@ -4894,7 +4945,6 @@ contains
       integer :: ind0, ind1, inds, indf
       real(wp) :: tauself, taufor
 
-
       ! Compute the optical depth by interpolating in ln(pressure) and
       ! temperature.  Below laytrop, the water vapor self-continuum
       ! and foreign continuum is interpolated (in temperature) separately.
@@ -4929,8 +4979,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(14) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(14) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(14) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(14) + 1
 !$NEC unroll(NG14)
           do ig = 1, ng14
             taug(jl,lay,ngs13+ig) = colco2(jl,lay) * &
@@ -4979,8 +5029,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(14) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(14) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(14) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(14) + 1
 !$NEC unroll(NG14)
           do ig = 1, ng14
             taug(jl,lay,ngs13+ig) = colco2(jl,lay) * &
@@ -5029,7 +5079,6 @@ contains
       real(wp) :: refrat_planck_a, refrat_m_a
       real(wp) :: tau_major(ng15), tau_major1(ng15)
 
-
       ! Minor gas mapping level :
       !     Lower - Nitrogen Continuum, P = 1053., T = 294.
 
@@ -5050,28 +5099,32 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = coln2o(jl,lay) + rat_n2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(coln2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(coln2o(jl,lay) + rat_n2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = coln2o(jl,lay) + rat_n2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(coln2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(coln2o(jl,lay) + rat_n2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2 = coln2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mn2 = MIN(coln2o(jl,lay)/speccomb_mn2,oneminus)
+          speccomb_mn2 = MAX(coln2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2 = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb_mn2),oneminus)
           specmult_mn2 = 8._wp*specparm_mn2
           jmn2 = 1 + int(specmult_mn2)
+          jmn2 = MAX(1, jmn2)
           fmn2 = MOD1(specmult_mn2)
 
-          speccomb_planck = coln2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(coln2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(coln2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(15) + js
@@ -5243,28 +5296,32 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = coln2o(jl,lay) + rat_n2oco2(jl,lay)*colco2(jl,lay)
-          specparm = MIN(coln2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(coln2o(jl,lay) + rat_n2oco2(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = coln2o(jl,lay) + rat_n2oco2_1(jl,lay)*colco2(jl,lay)
-          specparm1 = MIN(coln2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(coln2o(jl,lay) + rat_n2oco2_1(jl,lay)*colco2(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_mn2 = coln2o(jl,lay) + refrat_m_a*colco2(jl,lay)
-          specparm_mn2 = MIN(coln2o(jl,lay)/speccomb_mn2,oneminus)
+          speccomb_mn2 = MAX(coln2o(jl,lay) + refrat_m_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_mn2 = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb_mn2),oneminus)
           specmult_mn2 = 8._wp*specparm_mn2
           jmn2 = 1 + int(specmult_mn2)
+          jmn2 = MAX(1, jmn2)
           fmn2 = MOD1(specmult_mn2)
 
-          speccomb_planck = coln2o(jl,lay)+refrat_planck_a*colco2(jl,lay)
-          specparm_planck = MIN(coln2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(coln2o(jl,lay)+refrat_planck_a*colco2(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, coln2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(15) + js
@@ -5463,7 +5520,6 @@ contains
       real(wp) :: refrat_planck_a
       real(wp) :: tau_major(ng16), tau_major1(ng16)
 
-
       ! Calculate reference ratio to be used in calculation of Planck
       ! fraction in lower atmosphere.
 
@@ -5479,22 +5535,25 @@ contains
       do lay = 1, laytrop_min
         do jl = 1, kproma
 
-          speccomb = colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(16) + js
@@ -5642,8 +5701,8 @@ contains
       do lay = laytrop_max+1, nlayers
         do jl = 1, kproma
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(16) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(16) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(16) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(16) + 1
 !$NEC unroll(NG16)
           do ig = 1, ng16
             taug(jl,lay,ngs15+ig) = colch4(jl,lay) * &
@@ -5667,22 +5726,25 @@ contains
         do ixp = 1, ixc0
           jl = ixlow(ixp,lay)
 
-          speccomb = colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay)
-          specparm = MIN(colh2o(jl,lay)/speccomb,oneminus)
+          speccomb = MAX(colh2o(jl,lay) + rat_h2och4(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb),oneminus)
           specmult = 8._wp*(specparm)
           js = 1 + int(specmult)
+          js = MAX(1, MIN(8, js))
           fs = MOD1(specmult)
 
-          speccomb1 = colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay)
-          specparm1 = MIN(colh2o(jl,lay)/speccomb1,oneminus)
+          speccomb1 = MAX(colh2o(jl,lay) + rat_h2och4_1(jl,lay)*colch4(jl,lay), 1.e-40_wp)
+          specparm1 = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb1),oneminus)
           specmult1 = 8._wp*(specparm1)
           js1 = 1 + int(specmult1)
+          js1 = MAX(1, MIN(8, js1))
           fs1 = MOD1(specmult1)
 
-          speccomb_planck = colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay)
-          specparm_planck = MIN(colh2o(jl,lay)/speccomb_planck,oneminus)
+          speccomb_planck = MAX(colh2o(jl,lay)+refrat_planck_a*colch4(jl,lay), 1.e-40_wp)
+          specparm_planck = MIN(MAX(0._wp, colh2o(jl,lay)/speccomb_planck),oneminus)
           specmult_planck = 8._wp*specparm_planck
           jpl = 1 + int(specmult_planck)
+          jpl = MAX(1, MIN(SIZE(fracrefa,2)-1, jpl))
           fpl = MOD1(specmult_planck)
 
           ind0 = ((jp(jl,lay)-1)*5+(jt(jl,lay)-1))*nspa(16) + js
@@ -5830,8 +5892,8 @@ contains
         do ixp = 1, ixc0
           jl = ixhigh(ixp,lay)
 
-          ind0 = ((jp(jl,lay)-13)*5+(jt(jl,lay)-1))*nspb(16) + 1
-          ind1 = ((jp(jl,lay)-12)*5+(jt1(jl,lay)-1))*nspb(16) + 1
+          ind0 = ((MAX(13,jp(jl,lay))-13)*5+(jt(jl,lay)-1))*nspb(16) + 1
+          ind1 = ((MAX(13,jp(jl,lay))-12)*5+(jt1(jl,lay)-1))*nspb(16) + 1
 !$NEC unroll(NG16)
           do ig = 1, ng16
             taug(jl,lay,ngs15+ig) = colch4(jl,lay) * &

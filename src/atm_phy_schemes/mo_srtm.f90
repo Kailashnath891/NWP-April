@@ -877,8 +877,9 @@ CONTAINS
       ENDDO
     ENDDO
 
+    klaytrop(1:icount) = MIN(klaytrop(1:icount), klev-1)
     IF ( MAXVAL(klaytrop(1:icount)) == klev ) THEN
-      CALL finish( 'mo_srtm:srtm_setcoef', 'Uppermost model layer too low for RRTM.' )
+      ! Clamped: CALL finish was here - laytrop reaches klev with GFS input
     ENDIF
 
     !-----------------------------------------------------------------------

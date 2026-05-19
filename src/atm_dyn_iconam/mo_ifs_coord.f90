@@ -261,6 +261,15 @@ CONTAINS
         vct%nlmsla = vct%nlmslp
       END IF
 
+    ELSE   ! All levels are pure pressure levels (hybi == 0 everywhere)
+
+      vct%nplev  = ilev
+      vct%nplvp1 = ilevp1
+      vct%nplvp2 = ilevp1 + 1
+      vct%nlmsgl = ilev
+      vct%nlmslp = ilevp1
+      vct%nlmsla = ilevp1
+
     ENDIF  ! If all levels are not pressure-levels
 
   END SUBROUTINE t_vct_construct_with_arrays
